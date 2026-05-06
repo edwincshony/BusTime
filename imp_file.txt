@@ -1,0 +1,21 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyA0_upLTuPZnswB9B_wFaA61flWuwYf7g4",
+  authDomain: "bustime-8d044.firebaseapp.com",
+  projectId: "bustime-8d044",
+  storageBucket: "bustime-8d044.firebasestorage.app",
+  messagingSenderId: "821839073957",
+  appId: "1:821839073957:web:eb4ce8f0dbc17d6a99f34c",
+  measurementId: "G-7JMB8SQP1T"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);

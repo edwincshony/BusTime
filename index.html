@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BusTime - Mobile</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --bg-gradient: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --radius: 16px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 0; /* Full screen for mobile */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px; /* Mobile width constraint */
+            background: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        /* Header - Fixed at top */
+        .header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.1s, opacity 0.2s;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; height: auto; padding: 8px; font-size: 13px; }
+        .btn-edit { background: #f59e0b; color: white; padding: 8px; font-size: 13px; }
+
+        .page { display: none; padding: 16px; flex: 1; animation: slideUp 0.3s ease-out; }
+        .page.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Cards */
+        #welcome-page { text-align: center; padding-top: 40px; }
+        .welcome-grid { display: flex; flex-direction: column; gap: 16px; margin-top: 30px; }
+        .role-card {
+            padding: 30px 20px;
+            border: 2px solid #f1f5f9;
+            border-radius: var(--radius);
+            background: #f8fafc;
+            text-align: left;
+        }
+        .role-card h3 { color: var(--primary); margin-bottom: 5px; }
+
+        /* Forms */
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-muted); font-size: 13px; }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: #fff;
+            appearance: none;
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Operator Table - Scrollable on Mobile */
+        .table-container { 
+            overflow-x: auto; 
+            margin-top: 20px; 
+            background: #fff; 
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 400px; }
+        th { text-align: left; background: #f8fafc; padding: 12px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+        /* User UI - Route Selection */
+        .route-selector {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+        }
+
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .filter-tab {
+            flex: 1;
+            padding: 12px 5px;
+            text-align: center;
+            background: #e2e8f0;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .filter-tab.active { background: var(--primary); color: white; }
+
+        .bus-card {
+            background: white;
+            border: 1.5px solid #f1f5f9;
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .bus-info h4 { font-size: 18px; margin-bottom: 2px; color: var(--primary); }
+        .bus-route { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .bus-time { font-size: 20px; font-weight: 800; color: var(--text-main); }
+        .bus-notes { font-size: 12px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+
+        #msg-box {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            display: none;
+            z-index: 1000;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none; justify-content: center; align-items: flex-end;
+            z-index: 2000;
+        }
+        .confirm-modal {
+            background: white;
+            padding: 24px;
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            animation: slideUpModal 0.3s ease-out;
+        }
+        @keyframes slideUpModal { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="modal-overlay">
+    <div class="confirm-modal">
+        <h3>Delete Entry?</h3>
+        <p style="margin: 10px 0; color: var(--text-muted);">This will remove the bus from the schedule permanently.</p>
+        <div class="modal-buttons">
+            <button class="btn btn-danger" id="confirm-delete-btn">Yes, Delete</button>
+            <button class="btn" style="background: #f1f5f9; color: #64748b;" onclick="closeConfirmModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <button class="back-btn" id="global-back" style="display: none;">←</button>
+        <h2 id="header-title">BusTime</h2>
+    </div>
+
+    <!-- Welcome -->
+    <div id="welcome-page" class="page active">
+        <h1 style="font-size: 28px;">BusTime App</h1>
+        <p style="color: var(--text-muted);">Real-time local bus schedule</p>
+        <div class="welcome-grid">
+            <div class="role-card" onclick="showPage('operator-page')">
+                <h3>⚙️ Operator Portal</h3>
+                <p>Add and manage bus schedules</p>
+            </div>
+            <div class="role-card" onclick="showPage('user-page')">
+                <h3>🚌 User Portal</h3>
+                <p>View timings and filter routes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operator -->
+    <div id="operator-page" class="page">
+        <form id="bus-form">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>Bus Name / Number</label>
+                <input type="text" id="bus-name" placeholder="e.g. Express 101" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Source</label>
+                    <select id="bus-source" required>
+                        <option value="Adat">Adat</option>
+                        <option value="Thrissur">Thrissur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <select id="bus-destination" required>
+                        <option value="Thrissur">Thrissur</option>
+                        <option value="Adat">Adat</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Time</label>
+                    <select id="bus-hour" required>
+                        <option value="12">12</option>
+                        <option value="01">01</option><option value="02">02</option>
+                        <option value="03">03</option><option value="04">04</option>
+                        <option value="05">05</option><option value="06">06</option>
+                        <option value="07">07</option><option value="08">08</option>
+                        <option value="09">09</option><option value="10">10</option>
+                        <option value="11">11</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Min & AM/PM</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="bus-mins" placeholder="MM" maxlength="2" required>
+                        <select id="bus-period" style="width: 80px;">
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <input type="text" id="bus-notes" placeholder="Optional notes">
+            </div>
+            <button type="submit" class="btn btn-primary" id="submit-btn">Save Bus Info</button>
+            <button type="button" id="cancel-edit" class="btn" style="margin-top: 8px; display: none; background: #e2e8f0;">Cancel</button>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bus</th>
+                        <th>Route</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="operator-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- User -->
+    <div id="user-page" class="page">
+        <div class="route-selector">
+            <div class="form-group">
+                <label>Find Bus</label>
+                <input type="text" id="user-search" placeholder="Search bus name..." onkeyup="renderUserBuses()">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>From</label>
+                    <select id="user-source" onchange="renderUserBuses()">
+                        <option value="All">All Places</option>
+                        <option value="Adat">Adat</option>
+                        <option value="Thrissur">Thrissur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>To</label>
+                    <select id="user-destination" onchange="renderUserBuses()">
+                        <option value="All">All Places</option>
+                        <option value="Thrissur">Thrissur</option>
+                        <option value="Adat">Adat</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="filter-tabs">
+            <div class="filter-tab active" onclick="setUserFilter('morning', this)">Morning</div>
+            <div class="filter-tab" onclick="setUserFilter('afternoon', this)">Afternoon</div>
+            <div class="filter-tab" onclick="setUserFilter('evening', this)">Evening</div>
+        </div>
+
+        <div id="user-bus-list"></div>
+    </div>
+</div>
+
+<div id="msg-box">Message</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA0_upLTuPZnswB9B_wFaA61flWuwYf7g4",
+        authDomain: "bustime-8d044.firebaseapp.com",
+        projectId: "bustime-8d044",
+        storageBucket: "bustime-8d044.firebasestorage.app",
+        messagingSenderId: "821839073957",
+        appId: "1:821839073957:web:eb4ce8f0dbc17d6a99f34c",
+        measurementId: "G-7JMB8SQP1T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let buses = [];
+    let currentFilter = 'morning';
+    let currentEditingId = null;
+    let idToDelete = null;
+
+    const backBtn = document.getElementById('global-back');
+    const headerTitle = document.getElementById('header-title');
+    const busForm = document.getElementById('bus-form');
+    const opTableBody = document.getElementById('operator-table-body');
+    const userBusList = document.getElementById('user-bus-list');
+    const msgBox = document.getElementById('msg-box');
+    const modalOverlay = document.getElementById('modal-overlay');
+
+    window.showPage = function(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+
+        if (pageId === 'welcome-page') {
+            backBtn.style.display = 'none';
+            headerTitle.textContent = 'BusTime';
+        } else {
+            backBtn.style.display = 'block';
+            headerTitle.textContent = pageId === 'operator-page' ? 'Operator' : 'Schedule';
+        }
+        if (pageId === 'operator-page') renderOperatorTable();
+        if (pageId === 'user-page') renderUserBuses();
+    };
+
+    backBtn.onclick = () => showPage('welcome-page');
+
+    async function loadBuses() {
+        const querySnapshot = await getDocs(collection(db, "buses"));
+        buses = [];
+        querySnapshot.forEach(docSnap => {
+            buses.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderOperatorTable();
+        renderUserBuses();
+    }
+
+    function get24Hour(hour, mins, period) {
+        hour = parseInt(hour);
+        if (period === 'PM' && hour !== 12) hour += 12;
+        if (period === 'AM' && hour === 12) hour = 0;
+        return hour + (parseInt(mins) / 60);
+    }
+
+    function formatTime(bus) {
+        return `${bus.hour}:${bus.mins} ${bus.period}`;
+    }
+
+    function showMsg(text) {
+        msgBox.textContent = text;
+        msgBox.style.display = 'block';
+        setTimeout(() => msgBox.style.display = 'none', 2500);
+    }
+
+    window.openConfirmModal = function(id) {
+        idToDelete = id;
+        modalOverlay.style.display = 'flex';
+    };
+
+    window.closeConfirmModal = function() {
+        idToDelete = null;
+        modalOverlay.style.display = 'none';
+    };
+
+    busForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const busData = {
+            name: document.getElementById('bus-name').value,
+            source: document.getElementById('bus-source').value,
+            destination: document.getElementById('bus-destination').value,
+            hour: document.getElementById('bus-hour').value,
+            mins: document.getElementById('bus-mins').value.padStart(2, '0'),
+            period: document.getElementById('bus-period').value,
+            notes: document.getElementById('bus-notes').value,
+            timeValue: get24Hour(
+                document.getElementById('bus-hour').value,
+                document.getElementById('bus-mins').value,
+                document.getElementById('bus-period').value
+            )
+        };
+
+        if (currentEditingId) {
+            await updateDoc(doc(db, "buses", currentEditingId), busData);
+            showMsg("Updated!");
+            stopEditing();
+        } else {
+            await addDoc(collection(db, "buses"), busData);
+            showMsg("Added!");
+        }
+        busForm.reset();
+        await loadBuses();
+    };
+
+    document.getElementById('confirm-delete-btn').onclick = async () => {
+        if (idToDelete) {
+            await deleteDoc(doc(db, "buses", idToDelete));
+            showMsg("Deleted");
+            closeConfirmModal();
+            await loadBuses();
+        }
+    };
+
+    window.editBus = function(id) {
+        const bus = buses.find(b => b.id === id);
+        if (!bus) return;
+        currentEditingId = id;
+        document.getElementById('bus-name').value = bus.name;
+        document.getElementById('bus-source').value = bus.source;
+        document.getElementById('bus-destination').value = bus.destination;
+        document.getElementById('bus-hour').value = bus.hour;
+        document.getElementById('bus-mins').value = bus.mins;
+        document.getElementById('bus-period').value = bus.period;
+        document.getElementById('bus-notes').value = bus.notes;
+        document.getElementById('submit-btn').textContent = "Update Bus";
+        document.getElementById('cancel-edit').style.display = 'block';
+    };
+
+    function stopEditing() {
+        currentEditingId = null;
+        document.getElementById('submit-btn').textContent = "Save Bus Info";
+        document.getElementById('cancel-edit').style.display = 'none';
+        busForm.reset();
+    }
+    document.getElementById('cancel-edit').onclick = stopEditing;
+
+    function renderOperatorTable() {
+        opTableBody.innerHTML = '';
+        if (buses.length === 0) {
+            opTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px;">No records</td></tr>';
+            return;
+        }
+        buses.sort((a, b) => a.timeValue - b.timeValue);
+        buses.forEach(bus => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${bus.name}</strong></td>
+                <td>${bus.source} to ${bus.destination}</td>
+                <td>${formatTime(bus)}</td>
+                <td style="display:flex; gap:5px;">
+                    <button class="btn btn-edit" onclick="editBus('${bus.id}')">✏️</button>
+                    <button class="btn btn-danger" onclick="openConfirmModal('${bus.id}')">🗑️</button>
+                </td>
+            `;
+            opTableBody.appendChild(tr);
+        });
+    }
+
+    window.setUserFilter = function(filter, el) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        renderUserBuses();
+    };
+
+    window.renderUserBuses = function() {
+        userBusList.innerHTML = '';
+        const search = document.getElementById('user-search').value.toLowerCase();
+        const sourceFilter = document.getElementById('user-source').value;
+        const destFilter = document.getElementById('user-destination').value;
+
+        // Step 1: Filter by Route and Search (Primary)
+        let filteredByRoute = buses.filter(bus => {
+            const matchesSource = (sourceFilter === 'All' || bus.source === sourceFilter);
+            const matchesDest = (destFilter === 'All' || bus.destination === destFilter);
+            const matchesSearch = bus.name.toLowerCase().includes(search);
+            return matchesSource && matchesDest && matchesSearch;
+        });
+
+        // Step 2: Filter by Time range (Priority within selection)
+        let finalBuses = filteredByRoute.filter(bus => {
+            const time = bus.timeValue;
+            if (currentFilter === 'morning') return time < 12;
+            if (currentFilter === 'afternoon') return time >= 12 && time < 18;
+            if (currentFilter === 'evening') return time >= 18;
+            return true;
+        });
+
+        if (finalBuses.length === 0) {
+            userBusList.innerHTML = `<div style="text-align:center; padding: 40px; color: #94a3b8;">No buses found matching filters.</div>`;
+            return;
+        }
+
+        finalBuses.sort((a, b) => a.timeValue - b.timeValue);
+        finalBuses.forEach(bus => {
+            const card = document.createElement('div');
+            card.className = 'bus-card';
+            card.innerHTML = `
+                <div class="bus-info">
+                    <h4>${bus.name}</h4>
+                    <div class="bus-route">${bus.source} → ${bus.destination}</div>
+                    ${bus.notes ? `<div class="bus-notes">${bus.notes}</div>` : ''}
+                </div>
+                <div class="bus-time">${formatTime(bus)}</div>
+            `;
+            userBusList.appendChild(card);
+        });
+    };
+
+    window.onload = async () => {
+        await loadBuses();
+        document.getElementById('bus-mins').addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+        });
+    };
+</script>
+</body>
+</html>
